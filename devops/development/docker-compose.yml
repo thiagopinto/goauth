@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # API Service with hot reload
+  api:
+    build:
+      context: ../../            # Build context is project root
+      dockerfile: devops/docker/Dockerfile.dev
+    container_name: goauth
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../../:/app              # Mount project root
+      - /app/tmp                 # Exclude tmp directory
+      - go-mod-cache:/go/pkg/mod # Cache Go modules
+    env_file:
+      - .env.dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - myapi-dev
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: myapi-postgres-dev
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=myapi_user
+      - POSTGRES_PASSWORD=myapi_dev_password
+      - POSTGRES_DB=myapi_dev
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ../configs/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myapi_user -d myapi_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - myapi-dev
+    restart: unless-stopped
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: myapi-redis-dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_dev:/data
+      - ../configs/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: redis-server /usr/local/etc/redis/redis.conf
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - myapi-dev
+    restart: unless-stopped
+
+  # pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: myapi-pgadmin-dev
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@myapi.dev
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+      - PGADMIN_CONFIG_SERVER_MODE=False
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - myapi-dev
+    profiles:
+      - tools
+    restart: unless-stopped
+
+  # MailHog
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: myapi-mailhog-dev
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - myapi-dev
+    profiles:
+      - tools
+    restart: unless-stopped
+
+# Volumes
+volumes:
+  postgres_data_dev:
+    driver: local
+  redis_data_dev:
+    driver: local
+  pgadmin_data:
+    driver: local
+  go-mod-cache:
+    driver: local
+
+# Networks
+networks:
+  myapi-dev:
+    driver: bridge

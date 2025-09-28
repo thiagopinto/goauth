@@ -1,0 +1,42 @@
+# Git
+.git
+.gitignore
+
+# Docker files
+devops/
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Documentation
+README.md
+docs/
+api/docs/
+
+# Build artifacts
+bin/
+tmp/
+coverage.out
+coverage.html
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment files
+.env*
+
+# Test files
+*_test.go
+testdata/
+
+# Dependencies
+vendor/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+data/
+.env
+.env.production
+.vscode/
+.DS_Store
+    

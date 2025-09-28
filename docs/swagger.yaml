@@ -1,0 +1,1089 @@
+basePath: /
+definitions:
+  apperror.ErrorResponse:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+    type: object
+  request.BulkUserActionRequest:
+    properties:
+      action:
+        enum:
+        - activate
+        - deactivate
+        - delete
+        type: string
+      user_ids:
+        items:
+          type: string
+        maxItems: 100
+        minItems: 1
+        type: array
+    required:
+    - action
+    - user_ids
+    type: object
+  request.ChangePasswordRequest:
+    properties:
+      confirm_password:
+        type: string
+      current_password:
+        type: string
+      new_password:
+        maxLength: 100
+        minLength: 6
+        type: string
+    required:
+    - confirm_password
+    - current_password
+    - new_password
+    type: object
+  request.CreateUserRequest:
+    properties:
+      email:
+        type: string
+      first_name:
+        maxLength: 100
+        type: string
+      last_name:
+        maxLength: 100
+        type: string
+      password:
+        maxLength: 100
+        minLength: 6
+        type: string
+      username:
+        maxLength: 50
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  request.ForgotPasswordRequest:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
+  request.LoginRequest:
+    properties:
+      email_or_username:
+        type: string
+      password:
+        type: string
+    required:
+    - email_or_username
+    - password
+    type: object
+  request.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  request.ResetPasswordRequest:
+    properties:
+      confirm_password:
+        type: string
+      new_password:
+        maxLength: 100
+        minLength: 6
+        type: string
+      token:
+        type: string
+    required:
+    - confirm_password
+    - new_password
+    - token
+    type: object
+  request.UpdateUserProfileRequest:
+    properties:
+      avatar:
+        maxLength: 500
+        type: string
+      bio:
+        maxLength: 1000
+        type: string
+      date_of_birth:
+        type: string
+      first_name:
+        maxLength: 100
+        type: string
+      last_name:
+        maxLength: 100
+        type: string
+      phone:
+        maxLength: 20
+        type: string
+    type: object
+  request.UpdateUserRequest:
+    properties:
+      avatar:
+        maxLength: 255
+        type: string
+      bio:
+        maxLength: 500
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      first_name:
+        maxLength: 100
+        type: string
+      is_active:
+        type: boolean
+      last_name:
+        maxLength: 100
+        type: string
+      phone:
+        maxLength: 20
+        type: string
+      username:
+        maxLength: 50
+        minLength: 3
+        type: string
+    type: object
+  request.UserImportOptions:
+    properties:
+      require_verification:
+        description: Require email verification
+        type: boolean
+      send_welcome_email:
+        description: Send welcome email to new users
+        type: boolean
+      update_existing:
+        description: Update if user exists
+        type: boolean
+    type: object
+  request.UserImportRequest:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/request.CreateUserRequest'
+        type: array
+      dry_run:
+        description: Test import without saving
+        type: boolean
+      format:
+        enum:
+        - csv
+        - json
+        type: string
+      options:
+        $ref: '#/definitions/request.UserImportOptions'
+    required:
+    - format
+    type: object
+  response.ActionError:
+    properties:
+      error:
+        type: string
+      user_id:
+        type: string
+    type: object
+  response.ActionResult:
+    properties:
+      message:
+        type: string
+      success:
+        type: boolean
+      user_id:
+        type: string
+    type: object
+  response.BulkUserActionResponse:
+    properties:
+      action:
+        type: string
+      errors:
+        items:
+          $ref: '#/definitions/response.ActionError'
+        type: array
+      failed:
+        type: integer
+      results:
+        items:
+          $ref: '#/definitions/response.ActionResult'
+        type: array
+      successful:
+        type: integer
+      total_requested:
+        type: integer
+    type: object
+  response.ImportError:
+    properties:
+      email:
+        type: string
+      error:
+        type: string
+      field:
+        type: string
+      message:
+        type: string
+      row:
+        type: integer
+    type: object
+  response.ImportResult:
+    properties:
+      action:
+        description: created, updated, skipped
+        type: string
+      email:
+        type: string
+      message:
+        type: string
+      user_id:
+        type: string
+    type: object
+  response.ImportSummary:
+    properties:
+      duration_ms:
+        type: integer
+      end_time:
+        type: string
+      processing_rate:
+        description: users per second
+        type: number
+      start_time:
+        type: string
+    type: object
+  response.LoginResponse:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  response.Pagination:
+    properties:
+      has_next:
+        type: boolean
+      has_prev:
+        type: boolean
+      page:
+        type: integer
+      page_size:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  response.RefreshTokenResponse:
+    properties:
+      access_token:
+        type: string
+    type: object
+  response.SuccessResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+      success:
+        type: boolean
+      timestamp:
+        type: string
+    type: object
+  response.UserImportResponse:
+    properties:
+      created:
+        type: integer
+      dry_run:
+        type: boolean
+      errors:
+        items:
+          $ref: '#/definitions/response.ImportError'
+        type: array
+      failed:
+        type: integer
+      results:
+        items:
+          $ref: '#/definitions/response.ImportResult'
+        type: array
+      summary:
+        $ref: '#/definitions/response.ImportSummary'
+      total_processed:
+        type: integer
+      updated:
+        type: integer
+    type: object
+  response.UserListResponse:
+    properties:
+      pagination:
+        $ref: '#/definitions/response.Pagination'
+      summary:
+        $ref: '#/definitions/response.UserSummary'
+      users:
+        items:
+          $ref: '#/definitions/response.UserResponse'
+        type: array
+    type: object
+  response.UserProfileResponse:
+    properties:
+      avatar:
+        type: string
+      bio:
+        type: string
+      created_at:
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  response.UserResponse:
+    properties:
+      avatar:
+        type: string
+      bio:
+        type: string
+      created_at:
+        type: string
+      date_of_birth:
+        type: string
+      email:
+        type: string
+      email_verified_at:
+        type: string
+      first_name:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      is_admin:
+        type: boolean
+      last_login_at:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  response.UserSummary:
+    properties:
+      active_count:
+        type: integer
+      admin_count:
+        type: integer
+      inactive_count:
+        type: integer
+      verified_count:
+        type: integer
+    type: object
+  response.UserSummaryResponse:
+    properties:
+      active_users:
+        type: integer
+      admin_users:
+        type: integer
+      inactive_users:
+        type: integer
+      new_users_month:
+        type: integer
+      new_users_today:
+        type: integer
+      new_users_week:
+        type: integer
+      total_users:
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a sample authentication API built with Go.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: GoAuth API
+  version: "1.0"
+paths:
+  /api/v1/profile:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve the profile details of the currently authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User profile retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserProfileResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get authenticated user's profile
+      tags:
+      - users
+  /forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Send a password reset email to the user.
+      parameters:
+      - description: Email for password reset
+        in: body
+        name: email
+        required: true
+        schema:
+          $ref: '#/definitions/request.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password reset email sent if user exists
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Request password reset
+      tags:
+      - auth
+  /health:
+    get:
+      consumes:
+      - application/json
+      description: Check the health status of the application and its dependencies
+        (e.g., database).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Application health status
+          schema:
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Health check
+      tags:
+      - health
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return access and refresh tokens.
+      parameters:
+      - description: Login credentials
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/request.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful
+          schema:
+            $ref: '#/definitions/response.LoginResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "401":
+          description: Invalid credentials
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: User login
+      tags:
+      - auth
+  /refresh:
+    post:
+      consumes:
+      - application/json
+      description: Refresh an expired access token using a refresh token.
+      parameters:
+      - description: Refresh token
+        in: body
+        name: refreshToken
+        required: true
+        schema:
+          $ref: '#/definitions/request.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token refreshed successfully
+          schema:
+            $ref: '#/definitions/response.RefreshTokenResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "401":
+          description: Invalid or expired refresh token
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Refresh access token
+      tags:
+      - auth
+  /reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Reset user password using a valid reset token.
+      parameters:
+      - description: Password reset request
+        in: body
+        name: resetRequest
+        required: true
+        schema:
+          $ref: '#/definitions/request.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password reset successfully
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "400":
+          description: Invalid request or token
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Reset user password
+      tags:
+      - auth
+  /users:
+    get:
+      consumes:
+      - application/json
+      description: Get a list of all users, with optional pagination and search.
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Number of items per page
+        in: query
+        name: pageSize
+        type: integer
+      - description: Search term for users
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: List of users retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserListResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: List all users
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: Create a new user with the provided details.
+      parameters:
+      - description: User creation request
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/request.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User created successfully
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Create a new user
+      tags:
+      - users
+  /users/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a user by their unique ID.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Invalid user ID format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Delete a user by ID
+      tags:
+      - users
+    get:
+      consumes:
+      - application/json
+      description: Get user details by their unique ID.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Invalid user ID format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Get a user by ID
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: Update user details by their unique ID. This is an admin-only endpoint.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: User update request
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User updated successfully
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Invalid request or user ID format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Update a user by ID (Admin)
+      tags:
+      - users
+  /users/{id}/change-password:
+    post:
+      consumes:
+      - application/json
+      description: Change the password for a specific user.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Change password request
+        in: body
+        name: password
+        required: true
+        schema:
+          $ref: '#/definitions/request.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password changed successfully
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "400":
+          description: Invalid request or user ID format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Change user password
+      tags:
+      - users
+  /users/{id}/profile:
+    get:
+      consumes:
+      - application/json
+      description: Get details of a user's profile by their unique ID. This is a self-service
+        endpoint.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User profile retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserProfileResponse'
+        "400":
+          description: Invalid user ID format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Get user profile by ID
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: Update details of a user's profile by their unique ID. This is
+        a self-service endpoint.
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: User profile update request
+        in: body
+        name: profile
+        required: true
+        schema:
+          $ref: '#/definitions/request.UpdateUserProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User profile updated successfully
+          schema:
+            $ref: '#/definitions/response.UserProfileResponse'
+        "400":
+          description: Invalid request or user ID format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Update user profile by ID (Self-service)
+      tags:
+      - users
+  /users/bulk-action:
+    post:
+      consumes:
+      - application/json
+      description: Activate, deactivate, or delete multiple users in a single request.
+      parameters:
+      - description: Bulk user action request
+        in: body
+        name: bulkAction
+        required: true
+        schema:
+          $ref: '#/definitions/request.BulkUserActionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Bulk action completed
+          schema:
+            $ref: '#/definitions/response.BulkUserActionResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Perform bulk actions on users
+      tags:
+      - users
+  /users/email/{email}:
+    get:
+      consumes:
+      - application/json
+      description: Get user details by their email address.
+      parameters:
+      - description: User Email
+        in: path
+        name: email
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Email is required
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Get user by email
+      tags:
+      - users
+  /users/export:
+    get:
+      consumes:
+      - application/json
+      description: Export user data in various formats (CSV, JSON).
+      parameters:
+      - default: csv
+        description: Export format (csv, json)
+        in: query
+        name: format
+        type: string
+      produces:
+      - application/json
+      - ' text/csv'
+      responses:
+        "200":
+          description: Users exported successfully
+          schema:
+            type: file
+        "400":
+          description: Invalid format
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Export users
+      tags:
+      - users
+  /users/import:
+    post:
+      consumes:
+      - application/json
+      description: Import users from a provided list, with options for dry run and
+        updating existing users.
+      parameters:
+      - description: User import request
+        in: body
+        name: importRequest
+        required: true
+        schema:
+          $ref: '#/definitions/request.UserImportRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User import completed
+          schema:
+            $ref: '#/definitions/response.UserImportResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Import users
+      tags:
+      - users
+  /users/stats:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve various statistics about users.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User statistics retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserSummaryResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Get user statistics
+      tags:
+      - users
+  /users/username/{username}:
+    get:
+      consumes:
+      - application/json
+      description: Get user details by their username.
+      parameters:
+      - description: Username
+        in: path
+        name: username
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User retrieved successfully
+          schema:
+            $ref: '#/definitions/response.UserResponse'
+        "400":
+          description: Username is required
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Get user by username
+      tags:
+      - users
+  /verify-email:
+    get:
+      consumes:
+      - application/json
+      description: Verify a user's email address using a token sent to their email.
+      parameters:
+      - description: Email verification token
+        in: query
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Email verified successfully
+          schema:
+            $ref: '#/definitions/response.SuccessResponse'
+        "400":
+          description: Verification token is missing or invalid
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/apperror.ErrorResponse'
+      summary: Verify user email
+      tags:
+      - auth
+swagger: "2.0"
